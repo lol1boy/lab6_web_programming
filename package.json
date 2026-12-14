@@ -1,0 +1,17 @@
+{
+  "name": "url-shortener-lab6",
+  "version": "1.0.0",
+  "description": "Design-first URL shortener service on Express.js 5 and PostgreSQL",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "lint:api": "npx @redocly/cli lint openapi.yaml"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "pg-promise": "^11.11.0",
+    "swagger-ui-express": "^5.0.1",
+    "yaml": "^2.7.0"
+  }
+}
