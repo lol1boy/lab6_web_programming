@@ -1,0 +1,278 @@
+# 1. GET /api/health -> 200 OK
+curl -X 'GET' \
+  'http://localhost:8080/api/health' \
+  -H 'accept: */*'
+
+# 2. POST /api/links -> 201 Created (власний alias)
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "https://www.postgresql.org/docs/17/index.html",
+  "alias": "pg-docs"
+}'
+
+# 3. POST /api/links -> 409 Conflict (alias уже зайнятий)
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "https://www.postgresql.org/docs/17/index.html",
+  "alias": "pg-docs"
+}'
+
+# 4. POST /api/links -> 201 Created (автогенерація коду)
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "https://www.postgresql.org/docs/17/index.html"
+}'
+
+# 5. POST /api/links -> 400 Bad Request (некоректний URL)
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "ftp://wrong.com"
+}'
+
+# 6. GET /api/links -> 200 OK
+curl -X 'GET' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*'
+
+# 7. GET /api/links/{code} -> 200 OK
+curl -X 'GET' \
+  'http://localhost:8080/api/links/express5' \
+  -H 'accept: */*'
+
+# 8. GET /api/links/{code} -> 400 Bad Request (перевірка через curl в обхід клієнтської валідації Swagger UI)
+curl -X 'GET' \
+  'http://localhost:8080/api/links/ab' \
+  -H 'accept: */*'
+
+# 9. GET /api/links/{code} -> 404 Not Found
+curl -X 'GET' \
+  'http://localhost:8080/api/links/unknown99' \
+  -H 'accept: */*'
+
+# 10. GET /{code} -> 302 Found (редірект та інкремент clicks)
+curl -i -X 'GET' \
+  'http://localhost:8080/pg-docs' \
+  -H 'accept: */*'
+
+# 11. GET /{code} -> 400 Bad Request
+curl -X 'GET' \
+  'http://localhost:8080/ab' \
+  -H 'accept: */*'
+
+# 12. GET /{code} -> 404 Not Found
+curl -X 'GET' \
+  'http://localhost:8080/unknown99' \
+  -H 'accept: */*'
+
+# 13. PATCH /api/links/{code} -> 200 OK
+curl -X 'PATCH' \
+  'http://localhost:8080/api/links/express5' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "https://expressjs.com/en/5x/api.html"
+}'
+
+# 14. PATCH /api/links/{code} -> 400 Bad Request
+curl -X 'PATCH' \
+  'http://localhost:8080/api/links/express5' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "ftp://wrong.com"
+}'
+
+# 15. PATCH /api/links/{code} -> 404 Not Found
+curl -X 'PATCH' \
+  'http://localhost:8080/api/links/unknown99' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "https://expressjs.com/en/5x/api.html"
+}'
+
+# 16. DELETE /api/links/{code} -> 204 No Content
+curl -X 'DELETE' \
+  'http://localhost:8080/api/links/express5' \
+  -H 'accept: */*'
+
+# 17. DELETE /api/links/{code} -> 400 Bad Request
+curl -X 'DELETE' \
+  'http://localhost:8080/api/links/ab' \
+  -H 'accept: */*'
+
+# 18. DELETE /api/links/{code} -> 404 Not Found
+curl -X 'DELETE' \
+  'http://localhost:8080/api/links/express5' \
+  -H 'accept: */*'
+
+# 19. GET /api/health -> 503 Service Unavailable (після docker compose stop db)
+curl -X 'GET' \
+  'http://localhost:8080/api/health' \
+  -H 'accept: */*'
+
+# 20. GET /api/links -> 500 Internal Server Error (після docker compose stop db)
+curl -X 'GET' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*'
+
+
+
+
+
+
+
+
+
+GET /api/health:
+curl -X 'GET' \
+  'http://localhost:8080/api/health' \
+  -H 'accept: */*'
+
+POST /api/links (409):
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "https://www.postgresql.org/docs/17/index.html",
+  "alias": "pg-docs"
+}'
+
+POST /api/links (201):
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "https://www.postgresql.org/docs/17/index.html"
+}'
+
+POST /api/links (400):
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"originalUrl": "ftp://wrong.com"}'
+{
+  "error": {
+    "code": "INVALID_URL",
+    "message": "Поле originalUrl має бути коректною HTTP або HTTPS адресою (до 2048 символів)."
+  }
+}
+
+GET /api/links (200):
+curl -X 'GET' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*'
+
+GET /api/links/{code} (200):
+curl -X 'GET' \
+  'http://localhost:8080/api/links/express5' \
+  -H 'accept: */*'
+
+GET /api/links/{code} (404):
+curl -X 'GET' \
+  'http://localhost:8080/api/links/unknown99' \
+  -H 'accept: */*'
+
+GET /{code} (404):
+curl -X 'GET' \
+  'http://localhost:8080/unknown99' \
+  -H 'accept: */*'
+
+PATCH /api/links/{code} (200):
+curl -X 'PATCH' \
+  'http://localhost:8080/api/links/express5' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "https://expressjs.com/en/5x/api.html"
+}'
+
+PATCH /api/links/{code} (400):
+curl -X 'PATCH' \
+  'http://localhost:8080/api/links/express5' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"originalUrl": "ftp://wrong.com"}'
+
+DELETE /api/links/{code} (204):
+curl -X 'DELETE' \
+  'http://localhost:8080/api/links/express5' \
+  -H 'accept: */*'
+
+DELETE /api/links/{code} (404):
+curl -X 'DELETE' \
+  'http://localhost:8080/api/links/express5' \
+  -H 'accept: */*'
+{
+  "error": {
+    "code": "LINK_NOT_FOUND",
+    "message": "Посилання з кодом 'express5' не знайдено."
+  }
+}
+
+GET /api/health (503):
+curl -X 'GET' \
+  'http://localhost:8080/api/health' \
+  -H 'accept: */*'
+{
+  "status": "error",
+  "database": "disconnected",
+  "timestamp": "2026-12-14T09:21:28.948Z"
+}
+
+GET /api/links (500):
+curl -X 'GET' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*'
+{
+  "error": {
+    "code": "INTERNAL_SERVER_ERROR",
+    "message": "Внутрішня помилка сервера або бази даних."
+  }
+}
+
+[
+  {
+    "code": "75hR0P",
+    "originalUrl": "https://www.postgresql.org/docs/17/index.html",
+    "shortUrl": "http://localhost:8080/75hR0P",
+    "clicks": 0,
+    "createdAt": "2026-12-14T09:24:40.678Z"
+  },
+  {
+    "code": "svsulU",
+    "originalUrl": "https://www.postgresql.org/docs/17/index.html",
+    "shortUrl": "http://localhost:8080/svsulU",
+    "clicks": 0,
+    "createdAt": "2026-12-14T09:24:39.886Z"
+  },
+  {
+    "code": "GhaJvf",
+    "originalUrl": "https://www.postgresql.org/docs/17/index.html",
+    "shortUrl": "http://localhost:8080/GhaJvf",
+    "clicks": 0,
+    "createdAt": "2026-12-14T09:13:27.891Z"
+  },
+  {
+    "code": "pg-docs",
+    "originalUrl": "https://www.postgresql.org/docs/17/index.html",
+    "shortUrl": "http://localhost:8080/pg-docs",
+    "clicks": 0,
+    "createdAt": "2026-12-14T09:08:38.639Z"
+  }
+]
